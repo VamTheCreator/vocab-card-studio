@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Starlight Coffee AI Assistant</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; padding: 0 16px; }
+    #chat { border: 1px solid #ddd; border-radius: 8px; padding: 16px; height: 340px; overflow-y: auto; margin-bottom: 12px; }
+    .msg { margin-bottom: 10px; line-height: 1.4; }
+    .user { font-weight: bold; color: #1a56db; }
+    .bot { color: #111827; }
+    .row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px; font-size: 15px; }
+    button { padding: 10px 18px; font-size: 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Starlight Coffee AI Assistant</h2>
+  <div id="chat"></div>
+  <div class="row">
+    <input id="msgInput" type="text" placeholder="Ask about the menu or calculate an order..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chat");
+    const input = document.getElementById("msgInput");
+
+    function addMessage(sender, text, cls) {
+      const div = document.createElement("div");
+      div.className = "msg";
+      div.innerHTML = `<span class="${cls}">${sender}:</span> ${text}`;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage("You", text, "user");
+      input.value = "";
+
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, session_id: "browser-user-1" })
+      });
+      const data = await res.json();
+      addMessage("AI", data.reply, "bot");
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>

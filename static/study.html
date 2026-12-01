@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Study & Vocabulary Helper</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 36px auto; padding: 0 16px; }
+    .box { border: 1px solid #ddd; border-radius: 8px; padding: 14px; margin-bottom: 20px; }
+    #chat { height: 240px; overflow-y: auto; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    .msg { margin-bottom: 8px; line-height: 1.4; }
+    .row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 9px; font-size: 14px; }
+    button { padding: 9px 16px; font-size: 14px; cursor: pointer; }
+    #vocabResult { margin-top: 12px; background: #f9fafb; padding: 12px; border-radius: 6px; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <h2>Study & Vocabulary Helper</h2>
+
+  <div class="box">
+    <h3>1. Study Notes & Quiz Chat</h3>
+    <div id="chat"></div>
+    <div class="row">
+      <input id="studyInput" type="text" placeholder="Ask about your notes or say 'quiz me on status codes'..." />
+      <button onclick="sendStudy()">Ask</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>2. Quick Vocab Card</h3>
+    <div class="row">
+      <input id="vocabInput" type="text" placeholder="Enter an English word or phrase (e.g., break down a problem)..." />
+      <button onclick="makeVocab()">Create Card</button>
+    </div>
+    <div id="vocabResult">Vocab card will appear here.</div>
+  </div>
+
+  <script>
+    const chatDiv = document.getElementById("chat");
+    const studyInput = document.getElementById("studyInput");
+    const vocabInput = document.getElementById("vocabInput");
+    const vocabResult = document.getElementById("vocabResult");
+
+    function appendLine(label, text) {
+      const p = document.createElement("div");
+      p.className = "msg";
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      const span = document.createElement("span");
+      span.textContent = text;
+      p.appendChild(strong);
+      p.appendChild(span);
+      chatDiv.appendChild(p);
+      chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+
+    async function sendStudy() {
+      const msg = studyInput.value.trim();
+      if (!msg) return;
+      appendLine("You", msg);
+      studyInput.value = "";
+
+      const res = await fetch("/study-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: msg, session_id: "student-1" })
+      });
+      const data = await res.json();
+      appendLine("Tutor", data.reply);
+    }
+
+    async function makeVocab() {
+      const word = vocabInput.value.trim();
+      if (!word) return;
+      vocabResult.textContent = "Creating card...";
+
+      const res = await fetch("/vocab", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ word_or_phrase: word })
+      });
+      const data = await res.json();
+      vocabResult.textContent =
+        `Term: ${data.term}\n` +
+        `Meaning: ${data.simple_meaning}\n` +
+        `Burmese: ${data.burmese_meaning}\n` +
+        `Example: ${data.example_sentence}`;
+    }
+
+    studyInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendStudy(); });
+    vocabInput.addEventListener("keydown", (e) => { if (e.key === "Enter") makeVocab(); });
+  </script>
+</body>
+</html>

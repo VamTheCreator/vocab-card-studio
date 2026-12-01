@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocab Card Studio</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 40px 16px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    input, select {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input {
+      flex: 1;
+      font-size: 15px;
+    }
+
+    select {
+      min-width: 170px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-secondary.active {
+      background: #dbeafe;
+      color: var(--accent);
+    }
+
+    .btn-voice {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .btn-voice:hover {
+      background: #dbeafe;
+    }
+
+    .accent-select {
+      padding: 7px 10px;
+      min-width: 78px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .suggestions-box {
+      display: none;
+      margin-top: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    .suggestions-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .suggestions-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .suggestion-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .suggestion-chip:hover {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .suggestion-chip.saved-chip {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .status-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      min-height: 18px;
+    }
+
+    .vocab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+      display: none;
+      margin-bottom: 20px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .term-title {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pos-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .level-tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .search-card { flex-direction: column; align-items: stretch; }
+      select { width: 100%; }
+      .card-top { flex-direction: column; }
+    }
+
+    .field {
+      background: var(--bg);
+      border: 1px solid #eef2f6;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .value {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .hidden-answer {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+
+    .example-box {
+      background: var(--accent-soft);
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .example-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .example-en {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .example-mm {
+      font-size: 14px;
+      color: #1e3a8a;
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .history-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .history-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-search {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid #eef2f6;
+      border-radius: 12px;
+      background: var(--bg);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .history-item:hover {
+      border-color: #bfdbfe;
+      background: var(--accent-soft);
+    }
+
+    .history-term {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .history-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .history-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .history-pos {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .history-level {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .empty-history {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">VOCABULARY STUDIO</div>
+      <h1>Vocab Card Generator</h1>
+      <p class="subtitle">Turn any English word, phrasal verb, or expression into a clean study card.</p>
+    </div>
+
+    <div class="search-wrapper">
+      <div class="search-card">
+        <input
+          id="wordInput"
+          type="text"
+          placeholder="Type a word or phrase (e.g., cons, figure out, keep in mind)..."
+          autocomplete="off"
+        />
+        <select id="levelSelect" aria-label="Level or Tone">
+          <option value="Everyday (B1-B2)" selected>Everyday (B1–B2)</option>
+          <option value="Academic">Academic</option>
+          <option value="Formal">Formal</option>
+          <option value="Casual">Casual</option>
+        </select>
+        <button id="generateBtn" class="btn-primary" onclick="createCard()">Generate</button>
+      </div>
+
+      <div id="suggestionsBox" class="suggestions-box">
+        <div class="suggestions-label">Recommended Words (Click to generate)</div>
+        <div id="suggestionsList" class="suggestions-list"></div>
+      </div>
+    </div>
+
+    <div id="statusNote" class="status-note"></div>
+    <div id="errorBox" class="error-banner"></div>
+
+    <div id="cardView" class="vocab-card">
+      <div class="card-top">
+        <div>
+          <h2 id="termOut" class="term-title"></h2>
+          <div class="tags-row">
+            <span id="posOut" class="pos-tag"></span>
+            <span id="levelOut" class="level-tag"></span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <select id="accentSelect" class="accent-select" aria-label="Voice Accent">
+            <option value="en-US" selected>US</option>
+            <option value="en-GB">UK</option>
+          </select>
+          <button class="btn-voice" onclick="speakText(currentCard?.term, this)">🔊 Listen</button>
+          <button id="quizBtn" class="btn-secondary" onclick="toggleQuizMode()">Quiz: Off</button>
+          <button id="copyBtn" class="btn-secondary" onclick="copyCard()">Copy Card</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <div class="label">Simple Meaning</div>
+          <div id="meaningOut" class="value"></div>
+        </div>
+        <div class="field">
+          <div class="label">Burmese Meaning</div>
+          <div id="burmeseOut" class="value quiz-target" onclick="revealQuizTemporarily()"></div>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <div class="label">Burmese Pronunciation Guide</div>
+          <div id="pronunciationOut" class="value quiz-target" onclick="revealQuizTemporarily()"></div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="example-top">
+          <div class="label" style="color: #2563eb; margin-bottom: 0;">Example in Context</div>
+          <button class="btn-voice" style="padding: 5px 10px; font-size: 12px;" onclick="speakText(currentCard?.example_sentence, this)">🔊 Hear Example</button>
+        </div>
+        <div id="exampleEnOut" class="example-en"></div>
+        <div id="exampleMmOut" class="example-mm quiz-target" onclick="revealQuizTemporarily()"></div>
+      </div>
+    </div>
+
+    <div class="history-card">
+      <div class="history-header">
+        <h3 id="historyHeading" class="history-title">Recent Cards (0)</h3>
+        <div class="history-controls">
+          <button class="btn-secondary" onclick="exportCsv()">Export CSV</button>
+          <button class="btn-secondary" onclick="clearHistory()">Clear</button>
+        </div>
+      </div>
+      <input
+        id="historySearch"
+        class="history-search"
+        type="text"
+        placeholder="Filter saved cards by word, Burmese meaning, or definition..."
+        oninput="renderHistory()"
+      />
+      <div id="historyList" class="history-list">
+        <p class="empty-history">Generated cards will appear here so you can click to reopen them.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "vocab_studio_recent_cards_v1";
+
+    const inputEl = document.getElementById("wordInput");
+    const levelEl = document.getElementById("levelSelect");
+    const accentEl = document.getElementById("accentSelect");
+    const btnEl = document.getElementById("generateBtn");
+    const quizBtnEl = document.getElementById("quizBtn");
+    const suggestionsBoxEl = document.getElementById("suggestionsBox");
+    const suggestionsListEl = document.getElementById("suggestionsList");
+    const statusEl = document.getElementById("statusNote");
+    const errorEl = document.getElementById("errorBox");
+    const cardEl = document.getElementById("cardView");
+    const historyHeadingEl = document.getElementById("historyHeading");
+    const historySearchEl = document.getElementById("historySearch");
+    const historyListEl = document.getElementById("historyList");
+
+    let currentCard = null;
+    let latestCardText = "";
+    let quizHidden = false;
+    let recentCards = loadSavedHistory();
+    let suggestionTimer = null;
+    let suggestionRequestId = 0;
+
+    function hideSuggestions() {
+      suggestionsBoxEl.style.display = "none";
+      suggestionsListEl.innerHTML = "";
+    }
+
+    function renderSuggestions(prefix, apiWords) {
+      const cleanPrefix = prefix.trim().toLowerCase();
+      if (cleanPrefix.length < 2) {
+        hideSuggestions();
+        return;
+      }
+
+      const savedMatches = recentCards
+        .map((c) => c.term)
+        .filter((term) => term.toLowerCase().startsWith(cleanPrefix));
+
+      const combined = [];
+      const seen = new Set();
+
+      for (const word of [...savedMatches, ...apiWords]) {
+        const cleaned = String(word || "").trim();
+        if (!cleaned) continue;
+        const lower = cleaned.toLowerCase();
+        if (!seen.has(lower)) {
+          seen.add(lower);
+          combined.push({
+            word: cleaned,
+            isSaved: savedMatches.some((s) => s.toLowerCase() === lower)
+          });
+        }
+        if (combined.length >= 8) break;
+      }
+
+      suggestionsListEl.innerHTML = "";
+      if (combined.length === 0) {
+        hideSuggestions();
+        return;
+      }
+
+      combined.forEach((entry) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = entry.isSaved ? "suggestion-chip saved-chip" : "suggestion-chip";
+        chip.textContent = entry.isSaved ? `${entry.word} ★` : entry.word;
+        chip.onclick = () => {
+          inputEl.value = entry.word;
+          hideSuggestions();
+          createCard();
+        };
+        suggestionsListEl.appendChild(chip);
+      });
+
+      suggestionsBoxEl.style.display = "block";
+    }
+
+    async function fetchWordSuggestions(prefix) {
+      const cleanPrefix = prefix.trim().toLowerCase();
+      if (cleanPrefix.length < 2) {
+        hideSuggestions();
+        return;
+      }
+
+      // Show saved matches right away while fetching external suggestions
+      renderSuggestions(cleanPrefix, []);
+
+      const currentReqId = ++suggestionRequestId;
+      try {
+        const res = await fetch(
+          `https://api.datamuse.com/sug?s=${encodeURIComponent(cleanPrefix)}&max=10`
+        );
+        if (!res.ok) return;
+        const items = await res.json();
+        if (currentReqId !== suggestionRequestId) return;
+
+        const words = Array.isArray(items)
+          ? items.map((item) => item.word).filter((w) => w && !w.includes(" "))
+          : [];
+        renderSuggestions(cleanPrefix, words);
+      } catch {
+        // Keep local saved matches if offline
+      }
+    }
+
+    function applyQuizVisibility() {
+      const targets = document.querySelectorAll(".quiz-target");
+      targets.forEach((el) => {
+        el.classList.toggle("hidden-answer", quizHidden);
+      });
+      quizBtnEl.classList.toggle("active", quizHidden);
+      quizBtnEl.textContent = quizHidden ? "Reveal Answers" : "Quiz: Off";
+    }
+
+    function toggleQuizMode() {
+      quizHidden = !quizHidden;
+      applyQuizVisibility();
+    }
+
+    function revealQuizTemporarily() {
+      if (!quizHidden) return;
+      quizHidden = false;
+      applyQuizVisibility();
+    }
+
+    function speakText(text, triggerBtn) {
+      if (!text) return;
+      if (!("speechSynthesis" in window)) {
+        showError("Your browser does not support voice playback.");
+        return;
+      }
+
+      const lang = accentEl.value || "en-US";
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang;
+      utterance.rate = 0.92;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferredVoice =
+        voices.find((v) => v.lang === lang && v.name.includes("Natural")) ||
+        voices.find((v) => v.lang === lang) ||
+        voices.find((v) => v.lang.startsWith("en"));
+      if (preferredVoice) {
+        utterance.voice = preferredVoice;
+      }
+
+      if (triggerBtn) {
+        const originalLabel = triggerBtn.textContent;
+        triggerBtn.textContent = "🔊 Speaking...";
+        utterance.onend = () => { triggerBtn.textContent = originalLabel; };
+        utterance.onerror = () => { triggerBtn.textContent = originalLabel; };
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function loadSavedHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistoryToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(recentCards));
+      } catch {
+        // Ignore storage quota errors in restricted browser modes
+      }
+    }
+
+    function makeCacheKey(term, levelTone) {
+      return `${term.trim().toLowerCase()}||${(levelTone || "Everyday (B1-B2)").trim().toLowerCase()}`;
+    }
+
+    function findCachedCard(queryWord, levelTone) {
+      const normalizedQuery = queryWord.trim().toLowerCase();
+      const normalizedLevel = (levelTone || "Everyday (B1-B2)").trim().toLowerCase();
+
+      return recentCards.find((item) => {
+        const itemLevel = (item.level_tone || "Everyday (B1-B2)").trim().toLowerCase();
+        const matchesQuery =
+          item.term.trim().toLowerCase() === normalizedQuery ||
+          (item.query_term && item.query_term.trim().toLowerCase() === normalizedQuery);
+        return matchesQuery && itemLevel === normalizedLevel;
+      });
+    }
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.style.display = "block";
+      cardEl.style.display = "none";
+      statusEl.textContent = "";
+    }
+
+    function hideError() {
+      errorEl.style.display = "none";
+    }
+
+    function renderCard(data) {
+      currentCard = data;
+      const levelLabel = data.level_tone || "Everyday (B1-B2)";
+      document.getElementById("termOut").textContent = data.term;
+      document.getElementById("posOut").textContent = data.part_of_speech;
+      document.getElementById("levelOut").textContent = levelLabel;
+      document.getElementById("meaningOut").textContent = data.simple_meaning;
+      document.getElementById("burmeseOut").textContent = data.burmese_meaning;
+      document.getElementById("pronunciationOut").textContent = data.burmese_pronunciation;
+      document.getElementById("exampleEnOut").textContent = data.example_sentence;
+      document.getElementById("exampleMmOut").textContent = data.example_burmese;
+
+      latestCardText =
+        `${data.term} (${data.part_of_speech}) [${levelLabel}]\n` +
+        `Meaning: ${data.simple_meaning}\n` +
+        `Burmese: ${data.burmese_meaning}\n` +
+        `Pronunciation: ${data.burmese_pronunciation}\n` +
+        `Example: ${data.example_sentence}\n` +
+        `Example (MM): ${data.example_burmese}`;
+
+      cardEl.style.display = "block";
+      applyQuizVisibility();
+    }
+
+    function renderHistory() {
+      const query = (historySearchEl.value || "").trim().toLowerCase();
+      historyHeadingEl.textContent = `Recent Cards (${recentCards.length})`;
+
+      const filtered = query
+        ? recentCards.filter((item) => {
+            const haystack = [
+              item.term,
+              item.part_of_speech,
+              item.level_tone,
+              item.simple_meaning,
+              item.burmese_meaning,
+              item.burmese_pronunciation,
+              item.example_sentence
+            ]
+              .filter(Boolean)
+              .join(" ")
+              .toLowerCase();
+            return haystack.includes(query);
+          })
+        : recentCards;
+
+      historyListEl.innerHTML = "";
+      if (filtered.length === 0) {
+        const p = document.createElement("p");
+        p.className = "empty-history";
+        p.textContent =
+          recentCards.length === 0
+            ? "Generated cards will appear here so you can click to reopen them."
+            : "No saved cards match your search filter.";
+        historyListEl.appendChild(p);
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-item";
+        btn.onclick = () => {
+          hideError();
+          renderCard(item);
+          statusEl.textContent = `Opened saved card for "${item.term}" (${item.level_tone || "Everyday (B1-B2)"}).`;
+        };
+
+        const left = document.createElement("div");
+        const termDiv = document.createElement("div");
+        termDiv.className = "history-term";
+        termDiv.textContent = item.term;
+
+        const subDiv = document.createElement("div");
+        subDiv.className = "history-sub";
+        subDiv.textContent = `${item.burmese_meaning} — ${item.simple_meaning}`;
+
+        left.appendChild(termDiv);
+        left.appendChild(subDiv);
+
+        const right = document.createElement("div");
+        right.className = "history-meta";
+
+        const posSpan = document.createElement("span");
+        posSpan.className = "history-pos";
+        posSpan.textContent = item.part_of_speech;
+
+        const levelSpan = document.createElement("span");
+        levelSpan.className = "history-level";
+        levelSpan.textContent = item.level_tone || "Everyday (B1-B2)";
+
+        right.appendChild(posSpan);
+        right.appendChild(levelSpan);
+
+        btn.appendChild(left);
+        btn.appendChild(right);
+        historyListEl.appendChild(btn);
+      });
+    }
+
+    function addToHistory(data) {
+      const targetKey = makeCacheKey(data.term, data.level_tone);
+      recentCards = recentCards.filter(
+        (c) => makeCacheKey(c.term, c.level_tone) !== targetKey
+      );
+      recentCards.unshift(data);
+      if (recentCards.length > 50) {
+        recentCards.pop();
+      }
+      saveHistoryToStorage();
+      renderHistory();
+    }
+
+    function clearHistory() {
+      recentCards = [];
+      saveHistoryToStorage();
+      renderHistory();
+      statusEl.textContent = "Cleared saved cards from browser storage.";
+    }
+
+    function escapeCsvField(val) {
+      const str = String(val ?? "").replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    function exportCsv() {
+      if (recentCards.length === 0) {
+        showError("No saved cards to export yet.");
+        return;
+      }
+
+      hideError();
+      const headers = [
+        "Term",
+        "Part of Speech",
+        "Level / Tone",
+        "Simple Meaning",
+        "Burmese Meaning",
+        "Burmese Pronunciation",
+        "Example Sentence",
+        "Example Burmese"
+      ];
+
+      const rows = recentCards.map((c) => [
+        c.term,
+        c.part_of_speech,
+        c.level_tone || "Everyday (B1-B2)",
+        c.simple_meaning,
+        c.burmese_meaning,
+        c.burmese_pronunciation,
+        c.example_sentence,
+        c.example_burmese
+      ]);
+
+      const csvContent =
+        "\uFEFF" +
+        [headers, ...rows]
+          .map((row) => row.map(escapeCsvField).join(","))
+          .join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "vocab_cards.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      statusEl.textContent = `Exported ${recentCards.length} cards to vocab_cards.csv.`;
+    }
+
+    async function createCard() {
+      const word = inputEl.value.trim();
+      const levelTone = levelEl.value;
+
+      if (!word) {
+        showError("Please enter a word or phrase first.");
+        return;
+      }
+
+      hideSuggestions();
+      hideError();
+
+      const cached = findCachedCard(word, levelTone);
+      if (cached) {
+        renderCard(cached);
+        addToHistory(cached);
+        statusEl.textContent = `Loaded from cache (no API call used) for "${cached.term}" [${levelTone}].`;
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = "Generating...";
+      statusEl.textContent = `Generating ${levelTone} card...`;
+
+      try {
+        const res = await fetch("/api/vocab", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ word_or_phrase: word, level_tone: levelTone })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.detail || "Could not create vocab card.");
+          return;
+        }
+
+        const enrichedCard = {
+          ...data,
+          query_term: word,
+          level_tone: levelTone
+        };
+
+        renderCard(enrichedCard);
+        addToHistory(enrichedCard);
+        statusEl.textContent = `Generated new card for "${enrichedCard.term}" [${levelTone}].`;
+      } catch (err) {
+        showError("Network error. Make sure the server is running.");
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = "Generate";
+      }
+    }
+
+    async function copyCard() {
+      if (!latestCardText) return;
+      await navigator.clipboard.writeText(latestCardText);
+      const copyBtn = document.getElementById("copyBtn");
+      const oldText = copyBtn.textContent;
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = oldText; }, 1200);
+    }
+
+    inputEl.addEventListener("input", () => {
+      clearTimeout(suggestionTimer);
+      const val = inputEl.value.trim();
+      if (val.length < 2) {
+        hideSuggestions();
+        return;
+      }
+      suggestionTimer = setTimeout(() => fetchWordSuggestions(val), 220);
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        clearTimeout(suggestionTimer);
+        hideSuggestions();
+        createCard();
+      } else if (e.key === "Escape") {
+        hideSuggestions();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrapper")) {
+        hideSuggestions();
+      }
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
